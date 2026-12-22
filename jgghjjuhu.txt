@@ -1,0 +1,33 @@
+class
+Contador {
+private:
+int N;
+public:
+void SetContador(int n) {
+N = n;
+}
+void
+Incrementar() {
+N++;
+}
+int GetCont() {
+return(N);
+}
+};
+Contador C1,C2;
+void setup() {
+  C1.SetContador(10);
+  C2.SetContador(100);
+  Serial.begin(9600);
+}
+
+void loop() {
+  C1.Incrementar() ;
+Serial.print("C1 = ") ; Serial.println(C1.GetCont());
+C2.Incrementar() ; C2.Incrementar() ; C2.Incrementar();
+Serial.print("C2 = ") ; 
+Serial.println(C2.GetCont());
+delay(1000);
+}
+
+---------------------------------------------------------------------------------------------

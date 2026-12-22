@@ -1,0 +1,215 @@
+void setup() 
+{
+  Serial.begin(115200);// establece comunciacion. velocidad de transmision
+}
+
+// the loop function runs over and over again forever
+void loop() 
+{
+int a= random(0,100);
+int b= random(0,100);
+int c= random(0,100);
+Serial.print(a);
+Serial.print(b);
+Serial.print(c);
+}
+
+-----------------------------
+
+void setup() 
+{
+  Serial.begin(115200);// establece comunciacion. velocidad de transmision
+}
+
+// the loop function runs over and over again forever
+void loop() 
+{
+int a= random(0,100);
+int b= random(0,100);
+int c= random(0,100);
+Serial.print();
+Serial.print(b);
+Serial.print(c);
+}
+
+----------------------------------------------
+
+void setup() 
+{
+  Serial.begin(9600);// establece comunciacion. velocidad de transmision
+}
+
+// the loop function runs over and over again forever
+void loop() 
+{
+int a= random(0,100);
+int b= random(0,100);
+int c= random(0,100);
+Serial.print(a);Serial.print("\t");
+delay(2500);
+Serial.print(b);Serial.print("\t");
+delay(2500);
+Serial.print(c);Serial.print("\t");
+}
+
+----------------------------- Ejercicio 1
+
+double mod=5;
+double ang= PI/4;
+double sol;
+void setup()
+{
+Serial.begin(9600);
+
+}
+void loop()
+{
+  double x=sin(ang);//lo hace en radianes
+  double sol=sin(ang)*sin(ang)+cos(ang)*cos(ang);
+  Serial.print(sol);
+  Serial.print("\t");
+  delay(1000);
+  
+}
+
+--------------------------------------------- matrices
+
+int B[2][3]={{2,3,4},{5,6,7}}; //matriz de 2x3
+void setup()
+{
+Serial.begin(9600);
+Serial.println("AAAAAAA");
+Serial.print(B[0][0]);
+Serial.print(""); //nos enseña la matriz que hemos creado
+Serial.print(B[0][1]);
+Serial.print("");
+Serial.print(B[0][2]);
+Serial.print(B[1][0]);
+
+}
+void loop()
+{
+Serial.print("dame la fila ");
+  while (Serial.available()==0)
+  { // espera a que el usuario escriba algo
+  }
+  
+  int fila = Serial.read()-'48';
+  Serial.println(fila); //imprime directamente lo que acabamos de escribir en el monitor
+  
+  Serial.print("dame el valor"); 
+  Serial.print("el valor es ");
+  while (Serial.available()==0)
+  { // espera a que el usuario escriba algo
+  }
+  int col = int(Serial.read()-'0');
+  Serial.println("el valor es: ");
+  Serial.println(B[fila][col]);
+  
+}
+------------------------------------------------------
+void setup()
+{
+Serial.begin(9600);
+Serial.write(65);
+Serial.write(114);
+Serial.write(100);
+Serial.write(117);
+Serial.write(105);
+Serial.write(110);
+Serial.write(111);
+Serial.write(33);
+}
+void loop()
+{
+} // escribimos directamente en el puerto serie
+
+------------------------------------------------------
+
+
+void setup()
+{
+  Serial.begin(9600);//Necesario para arrancar el programa !!!!!!!!
+}
+void loop()//pulsar RST para invocar a loop
+{
+Serial.println("Cual es tu nombre ");
+while (Serial.available()==0)
+{ // espera a que el usuario escriba algo. Siempre lo ponemos para que nos deje hacer un Readline
+}
+String Nombre = Serial.readString();
+Serial.println("Cuanto mides ");
+while (Serial.available()==0)
+{ // espera a que el usuario escriba algo
+}
+double mides = Serial.parseFloat();
+Serial.println("Que edad tienes ");
+while (Serial.available()==0)
+{ // espera a que el usuario escriba algo
+}
+int edad= Serial.parseInt();
+Serial.print("hola ");Serial.println(Nombre);//lo escribimos así para que esté en 2 lineas separadas
+Serial.print("tienes ");Serial.println(edad);
+Serial.print("mides ");Serial.println(mides);
+}
+
+---------------------------------------------------------------------------------------------------------
+
+
+void setup()
+{
+  Serial.begin(9600);//Necesario para arrancar el programa !!!!!!!!
+}
+void loop()//pulsar RST para invocar a loop
+{
+Serial.println("Cual es tu nombre ");
+while (Serial.available()==0)
+{ // espera a que el usuario escriba algo. Siempre lo ponemos para que nos deje hacer un Readline
+}
+String Nombre = Serial.readString();
+Serial.println("Cuanto mides ");
+while (Serial.available()==0)
+{ // espera a que el usuario escriba algo
+}
+double mides = Serial.parseFloat();
+Serial.println("Que edad tienes ");
+while (Serial.available()==0)
+{ // espera a que el usuario escriba algo
+}
+int edad= Serial.parseInt();
+Serial.print("hola " + Nombre +  ",tienes " + edad + ",y mides " + mides);//lo escribimos así para que esté en 2 lineas separadas
+}
+
+----------------------------------------------------------
+char s[20];
+float pi=PI;
+void setup()
+{
+  Serial.begin(9600);
+  Serial.print("El valor de pi es: ");
+  Serial.println(dtostrf(pi, 6, 10, s)); //(pi,decimales antes de la coma,decimales despues de la coma)
+
+}
+void loop()//pulsar RST para invocar a loop
+{
+
+}
+----------------------------------------------------------------------------
+
+void setup()
+{
+Serial.begin(9600);
+char buffer[60];
+int num = 1234;
+unsigned long lnum = 126345;
+char str[] = "strings";
+sprintf(buffer, "Esto es una prueba de enteros %d, largos %ld y cadenas %s", num,
+lnum, str); //para entender los % mejor ver el chat sheet
+Serial.print(buffer);
+
+}
+void loop()//pulsar RST para invocar a loop
+{
+
+}
+---------------------------------------------

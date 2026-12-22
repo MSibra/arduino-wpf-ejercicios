@@ -1,0 +1,474 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace WpfApp9
+{
+    /// <summary>
+    /// Lógica de interacción para MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        public MainWindow()
+        {
+            InitializeComponent();
+
+        }
+        public Dictionary<string, Tratamiento> dic2 = new Dictionary<string, Tratamiento>();
+        public Dictionary<string, string> dic = new Dictionary<string, string>();
+        Brush brocha = new SolidColorBrush(Color.FromArgb(255, 217, 243, 198));
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Tratamiento tratamiento = new Tratamiento(cmbnombre.Text);
+                Tratamiento.FromString(cmbnombre.Text, txtfases.Text);
+                stk4.Background = Brushes.LightGreen;
+                string message = "Se va a guardar el tratamiento " + cmbnombre.Text + " con las fases " + txtfases.Text + " .";
+                string caption = "Información";
+                MessageBoxButton buttons = MessageBoxButton.YesNo;
+                MessageBoxImage icon = MessageBoxImage.Information;
+                if (MessageBox.Show(message, caption, buttons, icon) == MessageBoxResult.Yes)
+                {
+                    cmbnombre.Items.Add(cmbnombre.Text);
+                    dic2[cmbnombre.Text] = tratamiento;
+                    dic[cmbnombre.Text] = tratamiento.ToString();
+                    stk4.Background = Brushes.LightGreen;
+                    lblmensaje.Content = "Tratamiento " + cmbnombre.Text + " guardado";
+                }
+                else
+                {
+
+                }
+            }
+            catch (Exception ex)
+            {
+                lblmensaje.Content = ex.Message;
+                stk4.Background = Brushes.Red;
+            }
+            
+        }
+
+        private void btncalcular_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Tratamiento tratamiento = new Tratamiento(cmbnombre.Text);
+                double temperaturain = Convert.ToDouble(txtXMax.Text);
+                double xmin = 0.0;
+                if (txttempinicial.Text == "")
+                {
+                     temperaturain = 25.0;
+                }
+                tratamiento.Dibuja(canvas, xmin, tratamiento.Duracion, tratamiento.TemperaturaMin, tratamiento.TemperaturaMax, temperaturain);
+                stk4.Background = Brushes.LightGreen;
+                lblmensaje.Content = (" Tratamiento " + cmbnombre.Text + " visualizado");
+                txtXMin.Text = Convert.ToString(xmin);
+                txtXMax.Text = Convert.ToString(tratamiento.Duracion);
+                txtYMin.Text = Convert.ToString(tratamiento.TemperaturaMin);
+                txtYMax.Text=Convert.ToString(tratamiento.TemperaturaMax);
+                
+            }
+            catch(Exception ex)
+            {
+                lblmensaje.Content = ex.Message;
+                stk4.Background = Brushes.Red;
+            }
+        }
+
+        private void cmbnombre_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (cmbnombre.SelectedItem != null)
+            { // Si se ha seleccionado algún elemento ...
+                ComboBoxItem item = (ComboBoxItem)cmbnombre.SelectedItem;
+                // Obtén el elemento
+                string item2 = item.ToString();
+                txtfases.Text= dic[item2];
+            }
+        }
+        private void Button_Click_1(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Tratamiento tratamiento = dic2[cmbnombre.Text];
+                txtfases.Text=tratamiento.ToString();
+                stk4.Background = Brushes.LightGreen;
+                double xmin = 0.0;
+                double ymin = 0.0;
+                double temperaturain;
+                if (txttempinicial.Text == "")
+                {
+                     temperaturain = 25.0;
+                }
+                else
+                {
+                    temperaturain = Convert.ToDouble(txttempinicial.Text);
+                }    
+                tratamiento.Dibuja(canvas, xmin,tratamiento.Duracion, ymin , tratamiento.TemperaturaMax,temperaturain);
+                lblmensaje.Content = (" Tratamiento " + cmbnombre.Text + " visualizado");
+                String TMAX= Convert.ToString(tratamiento.TemperaturaMax);
+                string XMAX= Convert.ToString(tratamiento.Duracion);
+                txtXMax.Text = XMAX;
+                txtXMin.Text = Convert.ToString(xmin);   
+                txtYMin.Text = Convert.ToString(tratamiento.TemperaturaMin);
+                txtYMax.Text = TMAX;
+                txttempinicial.Text = Convert.ToString(temperaturain);
+                lblmensaje.Content = "Tratamiento " + cmbnombre.Text + " visualizado";
+                stk4.Background = Brushes.LightGreen;
+            }
+            catch (Exception ex)
+            {
+                lblmensaje.Content = ex.Message;
+                stk4.Background = Brushes.Red;
+            }
+        }
+
+        public class Fase
+        {
+            // Un objeto de esta clase representa a una fase de un tratamiento
+            private double tiempo, temperatura;
+            // Cada objeto almacena el tiempo de duración de la fase y la temperatura final en datos privados
+            static double tiempoMin = 20, tiempoMax = 10000, temperaturaMin = 0, temperaturaMax = 1500;
+            // En estos datos estáticos se indican los valores máximos y mínimos posibles para
+            // el tiempo y la temperatura de una fase
+            public Fase(double _temperatura, double _tiempo)
+            { // Constructor
+                Tiempo = _tiempo; // Establece el tiempo de la fase
+                Temperatura = _temperatura; // Establece la temperatura final de la fase
+            }
+            public double Tiempo
+            { // Propiedad para manejar el tiempo de la fase
+                get
+                {
+                    return tiempo; // Devuelve el valor de tiempo almacenado
+                }
+                set
+                {
+                    if (value < tiempoMin || value > tiempoMax)
+                        throw new Exception("Tiempo de fase " + value + " incorrecto. " +
+                        "Tiene que estar comprendido entre " + tiempoMin + " y " + tiempoMax);
+                    // Si el nuevo valor es incorrecto, lanza una excepción con un mensaje explicativo
+                    else tiempo = value; // Si no, establece el tiempo
+                }
+            }
+            public double Temperatura
+            { // Propiedad para manejar la temperatura final de la fase
+                get
+                {
+                    return temperatura; // Devuelve el valor de temperatura almacenado
+                }
+                set
+                {
+                    if (value < temperaturaMin || value > temperaturaMax)
+                        throw new Exception("Temperatura de fase " + value + " incorrecta. " +
+                        "Tiene que estar comprendida entre " + temperaturaMin + " y " + temperaturaMax);
+                    // Si el nuevo valor es incorrecto, lanza una excepción con un mensaje explicativo
+                    else temperatura = value; // Si no, establece la temperatura
+                }
+            }
+        }
+        public class Tratamiento
+        {
+            // Un objeto de esta clase representa a un tratamiento térmico
+            private string nombre; // Guarda el nombre del tratamiento térmico
+            private List<Fase> fases; // Colección con todas las fases del tratamiento
+            private Polyline polilinea = new Polyline(); // Polilínea para dibujar el tratamiento
+
+            // Todos los datos son privados
+            public Tratamiento(string _nombre)
+            { // Constructor. Le pasamos el nombre del tratamiento
+                nombre = _nombre; // Lo guarda en el objeto
+                fases = new List<Fase>(); // Crea una colección de fases vacía
+            }
+            public override string ToString()
+            { // Convierte el tratamiento a una cadena de caracteres
+                string resultado = ""; // Parte de una cadena vacía
+                for (int i = 0; i < fases.Count; i++)
+                { // Recorriendo todas las fases ...
+                    resultado += fases[i].Temperatura.ToString() + "," + fases[i].Tiempo.ToString();
+                    // Añade a la cadena la temperatura y el tiempo de la fase i-ésima, separados por una coma
+                    if (i < fases.Count - 1)
+                        resultado += "+";
+                    // Si no es la última fase, añade un '+'
+                }
+                return resultado;
+                // Devuelve la cadena generada
+            }
+            public static Tratamiento FromString(string _nombre, string _fases)
+            {
+                // Genera un tratamiento cuyo nombre se indica en el primer parámetro, a partir de una cadena de
+                // caracteres (segundo parámetro) donde se describen todas sus fases
+                Tratamiento resultado = new Tratamiento(_nombre);
+                // Crea un nuevo objeto Tratamiento con ese nombre
+                string[] sFases = _fases.Split('+');
+                // Parte la cadena de caracteres utilizando el separador '+' para obtener cada fase
+                foreach (string sFase in sFases)
+                { // Recorriendo todas las cadenas ...
+                    string[] datos = sFase.Split(',');
+                    // Parte la cadena para poder separar la temperatura del tiempo
+                    double temperatura, tiempo;
+                    try
+                    {
+                        temperatura = Convert.ToDouble(datos[0]);
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new Exception("La temperatura " + datos[0] + " no tiene formato numérico");
+                    }
+                    // Convierte la temperatura a formato numérico. Si hay algún error, genera una excepción
+                    try
+                    {
+                        tiempo = Convert.ToDouble(datos[1]);
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new Exception("El tiempo " + datos[1] + " no tiene formato numérico");
+                    }
+                    // Convierte el tiempo a formato numérico. Si hay algún error, genera una excepción
+                    Fase fase = new Fase(temperatura, tiempo);
+                    // Crea un nuevo objeto Fase a partir de esa temperatura y ese tiempo
+                    resultado.fases.Add(fase);
+                    // Añade la fase a la colección de fases del tratamiento
+                }
+                return resultado; // Devuelve el tratamiento generado
+
+            }
+            public int NFases
+            { // Propiedad para consultar el número de fases del tratamiento
+                get
+                {
+                    return fases.Count; // Devuelve el número de elementos en la colección de fases
+                }
+            }
+            public string Nombre
+            { // Propiedad para consultar el nombre del tratamiento
+                get
+                {
+                    return nombre; // Devuelve el nombre
+                }
+            }
+            public double Duracion
+            { // Propiedad para consultar la duración de todo el tratamiento
+                get
+                {
+                    double resultado = 0; // Para calcular la duración total
+                    foreach (Fase f in fases) // Recorriendo todas las fases ...
+                        resultado += f.Tiempo; // Acumula el tiempo de la fase
+                    return resultado; // Devuelve el resultado
+                }
+            }
+            public double TemperaturaMax
+            { // Propiedad para consultar la temperatura máxima del tratamiento
+                get
+                {
+                    if (fases.Count == 0) // Si no hay ninguna fase definida ...
+                        return Double.NaN; // devuelve NaN
+                    else
+                    { // si no ...
+                        double resultado = fases[0].Temperatura;
+                        foreach (Fase f in fases)
+                            if (resultado < f.Temperatura)
+                                resultado = f.Temperatura;
+                        return resultado;
+                        // Obtiene la temperatura máxima y la devuelve
+                    }
+                }
+            }
+            public double TemperaturaMin
+            { // Propiedad para consultar la temperatura mínima del tratamiento
+                get
+                {
+                    if (fases.Count == 0) // Si no hay ninguna fase definida ...
+                        return Double.NaN; // devuelve NaN
+                    else
+                    { // si no ...
+                        double resultado = fases[0].Temperatura;
+                        foreach (Fase f in fases)
+                            if (resultado > f.Temperatura)
+                                resultado = f.Temperatura;
+                        return resultado;
+                        // Obtiene la temperatura mínima y la devuelve
+                    }
+                }
+            }
+            public void Dibuja(Canvas _c, double _XMin, double _XMax, double _YMin, double _YMax,
+            double _temperaturaInicial)
+            {
+                // Dibuja en el canvas _c el tratamiento, de forma que el tiempo _XMin corresponda al borde
+                // izquierdo del Canvas, el tiempo _XMax corresponda al borde derecho, la temperatura _YMin
+                // corresponda al borde inferior y la temperatura _YMax al borde superior. El tratamiento parte de
+                // la temperatura _temperaturaInicial
+                if (NFases >= 1)
+                { // Si hay al menos una fase en el tratamiento ...
+                    double escalaX = _c.Width / (_XMax - _XMin); // Factor de escala en el eje X de tiempos
+                    double escalaY = _c.Height / (_YMax - _YMin); // Factor de escala en el eje Y de temperaturas
+                    polilinea.Points.Clear(); // Borra todos los puntos de la polilínea
+                    double t = 0; // Variable para manejar tiempo
+                    polilinea.Points.Add(new Point((t - _XMin) * escalaX,
+                    _c.Height - (_temperaturaInicial - _YMin) * escalaY));
+                    // Punto inicial del que parte el tratamiento con tiempo cero y temperatura
+                    // _temperaturaInicial
+                    foreach (Fase f in fases)
+                    { // Para cada fase en la colección de fases del tratamiento ...
+                        t += f.Tiempo; // Acumula en t el tiempo de la fase
+                        polilinea.Points.Add(new Point((t - _XMin) * escalaX,
+                        _c.Height - (f.Temperatura - _YMin) * escalaY));
+                        // Añade a la polilínea un nuevo punto con el tiempo acumulado como coordenada X y con la
+                        // temperatura de la fase como coordenada Y
+                    }
+                    polilinea.Stroke = Brushes.Yellow; // La polilínea se muestra en amarillo
+                    polilinea.StrokeThickness = 1; // y con un grosor de 1 punto
+                    _c.Children.Clear(); // Borra todos los elementos del canvas
+                    _c.Children.Add(polilinea); // Añade la polilínea al canvas
+                }
+                else
+                { // Si no hay ninguna fase en el tratamiento ...
+                    _c.Children.Clear(); // Borra todos los elementos del canvas
+                }
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------
+
+<Window
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfApp9"
+        xmlns:Collections="clr-namespace:System.Collections;assembly=mscorlib" x:Class="WpfApp9.MainWindow"
+        mc:Ignorable="d"
+        Title="Tratamientos térmicos" Height="550" Width="525" ResizeMode="NoResize" SizeToContent="Manual" Foreground="White">
+    <Grid Margin="0,0,0,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="135*" />
+            <RowDefinition Height="257*" />
+            <RowDefinition Height="100" />
+            <RowDefinition Height="31" />
+        </Grid.RowDefinitions>
+        <GroupBox Content="Tratamientos" Margin="5,3,0,24"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top" Grid.Row="0" Height="95" Margin="15,0,9,0" Width="495">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Left" Margin="0,20,10,0" VerticalAlignment="Top" Height="75" Width="71">
+                <Label x:Name="lblnombre" Content="Nombre" />
+                <Label x:Name="lblfases" Content="Fases" />
+            </StackPanel>
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5" Width="340" Margin="3,15,0,0">
+                <ComboBox x:Name="cmbnombre" Margin="6,10,10,0" ScrollViewer.CanContentScroll="True" IsEditable="True" IsSynchronizedWithCurrentItem="False" FlowDirection="RightToLeft" FontWeight="Bold" RenderTransformOrigin="0.5,0.5" SelectionChanged="cmbnombre_SelectionChanged" >
+
+                </ComboBox>
+                <TextBox x:Name="txtfases" Margin="5,10,0,0" HorizontalAlignment="Left" Width="325" VerticalAlignment="Top" />
+            </StackPanel>
+            <StackPanel x:Name="stk2" Orientation="Vertical" HorizontalAlignment="Right" VerticalAlignment="Bottom" Height="85" Margin="5,0,0,-15" Width="55">
+                <Button Margin="0,5,0,0" Padding="0" Content="Validar" Click="Button_Click_1" HorizontalAlignment="Right" Width="55" />
+                <Button Margin="0,10,0,0" Padding="0" Content="Guardar" Click="Button_Click" />
+            </StackPanel>
+
+        </StackPanel>
+        <GroupBox x:Name="gbox1" Padding="0,10,0,0" Margin="3,5,0,0" VerticalAlignment="Top" Height="17"/>
+        <Canvas x:Name="canvas" HorizontalAlignment="Center" Height="250" Margin="10,3,9,4" Grid.Row="1" VerticalAlignment="Center" Width="500" Background="Black" ScrollViewer.CanContentScroll="True"/>
+        <StackPanel x:Name="stk3" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Grid.Row="2" Height="50" Width="520" Margin="0,0,-1,0">
+            <Button x:Name="btncalcular" Content="Calcular" HorizontalAlignment="Left" HorizontalContentAlignment="Left" VerticalAlignment="Center" Margin="15,0,0,0" Click="btncalcular_Click"/>
+            <Label x:Name="lblXmin" HorizontalAlignment="Center" Margin="5,0,0,0" Content="XMín" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center"/>
+            <TextBox x:Name="txtXMin" HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Center" Margin="5,0,0,0" Width="45"/>
+            <Label x:Name="lblXmax" HorizontalAlignment="Center" Margin="5,0,0,0" Content="XMáx" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center"/>
+            <TextBox x:Name="txtXMax" HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Center" Margin="5,0,0,0" Width="45"/>
+            <Label x:Name="lblYmin" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center" Margin="5,0,0,0" Content="YMín"/>
+            <TextBox x:Name="txtYMin" HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Center" Margin="5,0,0,0" Width="45"/>
+            <Label x:Name="lblYmax" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center" Margin="5,0,0,0" Content="YMáx"/>
+            <TextBox x:Name="txtYMax" HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Center" Margin="5,0,0,0" Width="45"/>
+        </StackPanel>
+        <StackPanel x:Name="stk1" VerticalAlignment="Top" HorizontalAlignment="Left" Width="230" Height="50" Grid.Row="2" Margin="15,50,0,0" Orientation="Horizontal">
+            <Label x:Name="lbltempinicial" HorizontalAlignment="Center" Margin="5,0,0,0" Content="Temperatura inicial" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center"/>
+            <TextBox x:Name="txttempinicial" HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Center" Margin="5,0,0,0" Width="45"/>
+            <Label x:Name="lblgrados" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center" Margin="5,0,0,0" Content="ºC"/>
+        </StackPanel>
+        <StackPanel x:Name="stk4" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,0,0">
+            <Label x:Name="lblmensaje" HorizontalAlignment="Left" Margin="15,0,0,0" Width="505"/>
+        </StackPanel>
+    </Grid>
+</Window>
+
+
+------------------------------
+
+               Tratamiento tratamiento = dic2[cmbnombre.Text];
+                txtfases.Text = dic[cmbnombre.Text];
+                Tratamiento.FromString(cmbnombre.Text, tratamiento.ToString());
+                stk4.Background = Brushes.LightGreen;
+                double xmin = 0.0;
+                double ymin;
+                double temperaturain;
+                if (txttempinicial.Text == "")
+                {
+                     temperaturain = 25.0;
+                    if (temperaturain < tratamiento.TemperaturaMin)
+                    {
+                        ymin = temperaturain;
+                    }
+                }
+                else
+                {
+                    temperaturain = Convert.ToDouble(txttempinicial.Text);
+                    if (temperaturain < tratamiento.TemperaturaMin)
+                    {
+                        ymin = temperaturain;
+                    }
+                }    
+                tratamiento.Dibuja(canvas, xmin,tratamiento.Duracion, ymin , tratamiento.TemperaturaMax,temperaturain);
+                lblmensaje.Content = (" Tratamiento " + cmbnombre.Text + " visualizado");
+                string TMAX= Convert.ToString(tratamiento.TemperaturaMax);
+                string XMAX= Convert.ToString(tratamiento.Duracion);
+                txtXMax.Text = XMAX;
+                txtXMin.Text = Convert.ToString(xmin);
+                txtYMax.Text = TMAX;
+                txttempinicial.Text = Convert.ToString(temperaturain);
+                lblmensaje.Content = "Tratamiento " + cmbnombre.Text + " visualizado";
+                stk4.Background = Brushes.LightGreen;
+            }
+            catch (Exception ex)
+            {
+                lblmensaje.Content = ex.Message;
+                stk4.Background = Brushes.Red;
+            }
+        }
+
+-------------------------
+private void btncalcular_Click(object sender, RoutedEventArgs e) //boton calcular
+        {
+            try
+            {
+                Tratamiento tratamiento = new Tratamiento(cmbnombre.Text);
+                double temperaturain = Convert.ToDouble(txtXMax.Text);
+                double xmin = 0.0;
+                if (txttempinicial.Text == "")
+                {
+                     temperaturain = 25.0;
+                }
+                tratamiento.Dibuja(canvas, xmin, tratamiento.Duracion, tratamiento.TemperaturaMin, tratamiento.TemperaturaMax, temperaturain);
+                stk4.Background = Brushes.LightGreen;
+                lblmensaje.Content = (" Tratamiento " + cmbnombre.Text + " visualizado");
+                txtXMin.Text = Convert.ToString(xmin);
+                txtXMax.Text = Convert.ToString(tratamiento.Duracion);
+                txtYMin.Text = Convert.ToString(tratamiento.TemperaturaMin);
+                txtYMax.Text=Convert.ToString(tratamiento.TemperaturaMax);
+                
+            }
+            catch(Exception ex)
+            {
+                lblmensaje.Content = ex.Message;
+                stk4.Background = Brushes.Red;
+            }
+        }

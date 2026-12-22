@@ -1,0 +1,70 @@
+Variantes de los apuntes, excluidas de la compilación.
+
+               Tratamiento tratamiento = dic2[cmbnombre.Text];
+                txtfases.Text = dic[cmbnombre.Text];
+                Tratamiento.FromString(cmbnombre.Text, tratamiento.ToString());
+                stk4.Background = Brushes.LightGreen;
+                double xmin = 0.0;
+                double ymin;
+                double temperaturain;
+                if (txttempinicial.Text == "")
+                {
+                     temperaturain = 25.0;
+                    if (temperaturain < tratamiento.TemperaturaMin)
+                    {
+                        ymin = temperaturain;
+                    }
+                }
+                else
+                {
+                    temperaturain = Convert.ToDouble(txttempinicial.Text);
+                    if (temperaturain < tratamiento.TemperaturaMin)
+                    {
+                        ymin = temperaturain;
+                    }
+                }    
+                tratamiento.Dibuja(canvas, xmin,tratamiento.Duracion, ymin , tratamiento.TemperaturaMax,temperaturain);
+                lblmensaje.Content = (" Tratamiento " + cmbnombre.Text + " visualizado");
+                string TMAX= Convert.ToString(tratamiento.TemperaturaMax);
+                string XMAX= Convert.ToString(tratamiento.Duracion);
+                txtXMax.Text = XMAX;
+                txtXMin.Text = Convert.ToString(xmin);
+                txtYMax.Text = TMAX;
+                txttempinicial.Text = Convert.ToString(temperaturain);
+                lblmensaje.Content = "Tratamiento " + cmbnombre.Text + " visualizado";
+                stk4.Background = Brushes.LightGreen;
+            }
+            catch (Exception ex)
+            {
+                lblmensaje.Content = ex.Message;
+                stk4.Background = Brushes.Red;
+            }
+        }
+
+-------------------------
+private void btncalcular_Click(object sender, RoutedEventArgs e) //boton calcular
+        {
+            try
+            {
+                Tratamiento tratamiento = new Tratamiento(cmbnombre.Text);
+                double temperaturain = Convert.ToDouble(txtXMax.Text);
+                double xmin = 0.0;
+                if (txttempinicial.Text == "")
+                {
+                     temperaturain = 25.0;
+                }
+                tratamiento.Dibuja(canvas, xmin, tratamiento.Duracion, tratamiento.TemperaturaMin, tratamiento.TemperaturaMax, temperaturain);
+                stk4.Background = Brushes.LightGreen;
+                lblmensaje.Content = (" Tratamiento " + cmbnombre.Text + " visualizado");
+                txtXMin.Text = Convert.ToString(xmin);
+                txtXMax.Text = Convert.ToString(tratamiento.Duracion);
+                txtYMin.Text = Convert.ToString(tratamiento.TemperaturaMin);
+                txtYMax.Text=Convert.ToString(tratamiento.TemperaturaMax);
+                
+            }
+            catch(Exception ex)
+            {
+                lblmensaje.Content = ex.Message;
+                stk4.Background = Brushes.Red;
+            }
+        }

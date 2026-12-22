@@ -1,0 +1,34 @@
+# Arduino
+*.hex
+*.elf
+*.bin
+*.map
+build/
+arduino/build/
+*.tmp
+
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userprefs
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+.env
+.env.*
+*.key
+*.pfx
+*.pem
+*.zip
+__pycache__/
+*.exe
+*.o
+.vscode/

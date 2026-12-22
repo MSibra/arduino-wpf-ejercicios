@@ -1,0 +1,165 @@
+void setup() 
+{
+  Serial.begin(9600);
+  Serial.print("zxxxx");
+}
+
+void loop()
+{
+
+for(int i=20;i>=0;i=i-2)
+{
+  Serial.println(i);
+}
+}
+
+---------------------------------------
+
+
+void setup() 
+{
+  Serial.begin(9600);
+}
+
+void loop()
+{
+  Serial.print("numero ");
+  while (Serial.available()==0)
+{ // espera a que el usuario escriba algo
+}
+int a= Serial.parseInt();
+int d=0;
+for(int i=a;i<a;i=i+1)
+{
+  if(a%i==0)
+  {
+     d =d+1;
+  }
+ 
+}
+if(d>0)
+{
+Serial.println("El num no es primo");
+}
+else
+{
+  Serial.println("El num  es primo");
+}
+}
+
+--------------------
+
+
+void setup() 
+{
+  Serial.begin(9600);
+}
+
+void loop()
+{
+  double x=-3.0;
+  for(float i=1;i>=exp(x);i=i+1.0)
+  {
+    double r=1.0/i;
+    Serial.println(r);
+  }
+}
+
+----------------------------------------
+
+
+void setup() 
+{
+  Serial.begin(9600);
+
+
+}
+
+void loop()
+{
+  int a,b,c,r;
+  int r=1;
+ while(r<100)
+ {
+  Serial.println(r);
+  r =a+b;
+  r=b;
+  a=b;
+  
+ }
+}
+
+--------------------------------
+
+int led_rojo=13;
+int led_verde=12;
+int PULSADOR=A0;
+int sen_barr=2;
+int sen_fc_ab=4;
+int sen_fc_ar=5;
+int ESTADO = 0;
+void setup()
+{
+  Serial.begin(9600);
+  pinMode(PULSADOR, INPUT);
+  pinMode(sen_barr, INPUT);
+  pinMode(sen_fc_ab, INPUT);
+  pinMode(sen_fc_ar, INPUT);
+  pinMode(led_rojo, OUTPUT);
+  pinMode(led_verde, OUTPUT);
+  
+if(digitalRead(PULSADOR==1)
+{
+digitalWrite(led_rojo,HIGH);
+}
+else
+{
+digitalWrite(led_rojo,LOW);
+}
+if(digitalRead(PULSADOR==0)
+{
+digitalWrite(led_verde,HIGH);
+}
+else
+{
+digitalWrite(led_verde;LOW);
+}
+}
+void loop()
+{
+if((ESTADO==0) && (digitalRead(PULSADOR));
+{
+ESTADO=1;
+}
+if(ESTADO==1)
+{
+digitalWrite(led_rojo,HIGH);
+digitalWrite(led_verde,LOW);
+}
+if((ESTADO==1) &&(digitalRead(PULSADOR))
+{
+digitalWrite(led_rojo,LOW);
+ESTADO=2;
+}
+if (ESTADO==2)
+{
+digitalWrite(led_verde,LOW);
+digitalWrite(led_rojo,HIGH);
+}
+if ((ESTADO == 2) && (digitalRead(PULSADOR))
+{
+  digitalWrite(led_rojo,HIGH);
+ESTADO=3;
+}                                        
+if ((ESTADO == 3) && (digitalRead(sen_fc_ab))
+{
+ digitalWrite(led_rojo,LOW);
+ESTADO=0;
+}
+if ((ESTADO == 3) && (digitalRead(PULSADOR))
+{
+ digitalWrite(led_rojo,LOW);
+ digitalWrite(led_verde,LOW);
+ESTADO=1;
+}
+}

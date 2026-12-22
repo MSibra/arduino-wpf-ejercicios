@@ -1,0 +1,73 @@
+bool c;
+int num;
+
+void setup() 
+{
+  Serial.begin(9600);
+}
+void loop()
+{
+  c=0; 
+  Serial.print("numero ");
+  while (Serial.available()==0)
+{ // espera a que el usuario escriba algo
+}
+num= Serial.parseInt();
+esprimo(num);
+if(num==1)
+  {
+    Serial.println("El numero es primo");
+  }
+  else
+  {
+    Serial.println("El numero no es primo");
+  }
+}
+int esprimo(int n)
+{
+  int primo=1;
+  for(int i=2;i<n;i=i+1)
+{
+  
+  if(num%i==0)
+  {
+     Serial.println("No es primo");
+     primo=0;
+     break;   
+  }
+  if(primo)
+  {
+    n = 1;
+  }
+  else
+  {
+    n= 0;
+
+}
+}
+return n;
+}
+
+------------------------
+
+unsigned long time;
+int T=1000;
+long tiempo_transcurrido=millis();
+long tiempo_anterior=millis();
+void setup() 
+{
+  Serial.begin(9600);
+}
+void loop()
+{
+if( millis()>=tiempo_anterior+T)// tiempo anterior deja de ser 0
+{
+  tiempo_anterior=millis();
+}
+Serial.print("Time ");
+tiempo_transcurrido=millis();
+Serial.println(time);
+delay(1000);
+}
+
+--------------------------------------------------
